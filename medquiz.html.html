@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedQuiz AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2ee;
+    --surface: #fffefb;
+    --surface2: #f0ece5;
+    --border: #e0d9cf;
+    --text: #1a1714;
+    --muted: #7a7068;
+    --accent: #c0392b;
+    --accent2: #8b2fc9;
+    --gold: #b8860b;
+    --success: #1a7a4a;
+    --font-head: 'Crimson Pro', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px;
+    --transition: 0.18s ease;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .app { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+  .logo {
+    display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 2.5rem;
+  }
+  .logo-mark {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo-sub {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  h1 { font-family: var(--font-head); font-size: 2.2rem; font-weight: 600; line-height: 1.2; margin-bottom: 0.4rem; }
+  h2 { font-family: var(--font-head); font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; }
+  h3 { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+
+  .tagline { color: var(--muted); font-size: 1rem; margin-bottom: 2rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+    background: var(--surface);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: #fdf5f4; }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .upload-label { font-weight: 500; color: var(--text); }
+  .upload-hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+  .file-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: #fdf5f4; border: 1px solid #f0c8c3;
+    border-radius: 6px; padding: 0.35rem 0.75rem;
+    font-size: 0.85rem; font-weight: 500; color: var(--accent);
+    margin-top: 0.75rem;
+  }
+
+  .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; }
+  .option-btn {
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text);
+    text-align: left;
+    transition: all var(--transition);
+    line-height: 1.4;
+  }
+  .option-btn:hover { border-color: var(--accent); background: #fdf5f4; }
+  .option-btn.selected { border-color: var(--accent); background: #fdf5f4; color: var(--accent); font-weight: 500; }
+  .option-btn .ob-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: block; margin-bottom: 0.15rem; }
+  .option-btn.selected .ob-label { color: var(--accent); opacity: 0.7; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 0.9rem; }
+  .toggle-desc { font-size: 0.78rem; color: var(--muted); }
+
+  .toggle {
+    position: relative; width: 42px; height: 24px; flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: #d0ccc5; border-radius: 12px; cursor: pointer;
+    transition: background var(--transition);
+  }
+  .toggle input:checked + .toggle-track { background: var(--accent); }
+  .toggle-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%; background: white;
+    transition: transform var(--transition); pointer-events: none;
+  }
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(18px); }
+
+  .timer-input {
+    display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
+  }
+  .timer-input input[type=number] {
+    width: 72px; padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--font-body); font-size: 0.9rem;
+    background: var(--surface); color: var(--text);
+  }
+  .timer-input span { font-size: 0.85rem; color: var(--muted); }
+
+  .q-count {
+    width: 80px; padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--font-body); font-size: 0.9rem;
+    background: var(--surface); color: var(--text);
+  }
+
+  .btn-primary {
+    display: block; width: 100%;
+    padding: 0.9rem 1.5rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background var(--transition), transform 0.1s;
+    margin-top: 1.5rem;
+  }
+  .btn-primary:hover { background: #a93225; }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-primary:disabled { background: #c0b8b0; cursor: not-allowed; }
+
+  .btn-secondary {
+    padding: 0.55rem 1.1rem;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .generating {
+    text-align: center;
+    padding: 3rem 1.5rem;
+  }
+  .pulse-ring {
+    width: 60px; height: 60px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 1.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; gap: 1rem;
+  }
+  .progress-bar {
+    flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent); border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .q-counter { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+  .timer-display {
+    font-size: 0.9rem; font-weight: 500;
+    color: var(--text); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-display.warning { color: var(--accent); }
+
+  .question-text {
+    font-family: var(--font-head);
+    font-size: 1.25rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+  .vignette {
+    background: var(--surface2);
+    border-left: 3px solid var(--gold);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+
+  .answer-options { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .answer-option {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    background: var(--surface);
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text);
+    width: 100%;
+  }
+  .answer-option:hover:not(:disabled) { border-color: var(--accent2); background: #f8f4ff; }
+  .answer-option .opt-letter {
+    flex-shrink: 0; width: 22px; height: 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 500;
+    color: var(--muted);
+    transition: all var(--transition);
+  }
+  .answer-option:hover:not(:disabled) .opt-letter { border-color: var(--accent2); color: var(--accent2); }
+  .answer-option.selected { border-color: var(--accent2); background: #f8f4ff; }
+  .answer-option.selected .opt-letter { background: var(--accent2); border-color: var(--accent2); color: white; }
+  .answer-option.correct { border-color: var(--success); background: #f0faf5; }
+  .answer-option.correct .opt-letter { background: var(--success); border-color: var(--success); color: white; }
+  .answer-option.wrong { border-color: var(--accent); background: #fdf5f4; }
+  .answer-option.wrong .opt-letter { background: var(--accent); border-color: var(--accent); color: white; }
+  .answer-option:disabled { cursor: default; }
+
+  .explanation-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .explanation-box .expl-label {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--success); margin-bottom: 0.4rem;
+  }
+  .explanation-box .expl-label.wrong { color: var(--accent); }
+  .explanation-box p { font-size: 0.9rem; line-height: 1.6; }
+
+  .kf-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    background: var(--surface);
+    color: var(--text);
+    margin-bottom: 0.75rem;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+  .kf-input:focus { border-color: var(--accent2); }
+
+  .submit-btn {
+    padding: 0.55rem 1.4rem;
+    background: var(--accent2);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  .submit-btn:hover { background: #7026b5; }
+  .submit-btn:disabled { background: #c0b8b0; cursor: not-allowed; }
+
+  .results-header {
+    text-align: center;
+    padding: 2rem 0 1.5rem;
+  }
+  .score-ring {
+    width: 110px; height: 110px;
+    margin: 0 auto 1rem;
+    position: relative;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-number {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+  }
+  .score-pct { font-size: 1.6rem; font-weight: 600; line-height: 1; }
+  .score-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1.5rem 0; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    text-align: center;
+  }
+  .stat-val { font-family: var(--font-head); font-size: 1.5rem; font-weight: 600; }
+  .stat-lbl { font-size: 0.75rem; color: var(--muted); }
+  .stat-val.green { color: var(--success); }
+  .stat-val.red { color: var(--accent); }
+
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .review-item .ri-q { font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 500; }
+  .ri-correct { font-size: 0.82rem; color: var(--success); }
+  .ri-wrong { font-size: 0.82rem; color: var(--accent); }
+  .ri-explanation { font-size: 0.82rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.5; }
+
+  .reading-notes {
+    background: #fffef5;
+    border: 1px solid #e8d89a;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-top: 1rem;
+  }
+  .reading-notes h3 { color: var(--gold); }
+  .reading-notes ul { padding-left: 1.2rem; }
+  .reading-notes li { font-size: 0.88rem; margin-bottom: 0.35rem; line-height: 1.5; }
+
+  .error-box {
+    background: #fdf5f4;
+    border: 1px solid #f0c8c3;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-divider {
+    height: 1px; background: var(--border); margin: 1.5rem 0;
+  }
+
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo">
+    <span class="logo-mark">MedQuiz</span>
+    <span class="logo-sub">AI · Powered by Claude</span>
+  </div>
+
+  <!-- STEP 1: Setup -->
+  <div id="setup-panel">
+    <h1>Generate your exam</h1>
+    <p class="tagline">Upload any study material — we'll build a personalised exam from it.</p>
+
+    <div class="card">
+      <h3>Study material</h3>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept=".pdf,.txt,.docx,.doc,.pptx,.md,.csv,.png,.jpg,.jpeg" multiple>
+        <div class="upload-icon">📄</div>
+        <div class="upload-label">Drop files here or click to browse</div>
+        <div class="upload-hint">PDF, Word, TXT, images — up to 5 files</div>
+        <div id="file-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Question type</h3>
+      <div class="option-grid" id="q-type-grid">
+        <button class="option-btn selected" data-val="MCQ" onclick="selectOpt(this,'q-type-grid')">
+          <span class="ob-label">MCQ</span>Multiple Choice
+        </button>
+        <button class="option-btn" data-val="KF" onclick="selectOpt(this,'q-type-grid')">
+          <span class="ob-label">Key Feature</span>Short Answer
+        </button>
+        <button class="option-btn" data-val="TF" onclick="selectOpt(this,'q-type-grid')">
+          <span class="ob-label">T/F</span>True / False
+        </button>
+        <button class="option-btn" data-val="MIXED" onclick="selectOpt(this,'q-type-grid')">
+          <span class="ob-label">Mixed</span>All Types
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Medical exam style</h3>
+      <div class="option-grid" id="exam-style-grid">
+        <button class="option-btn selected" data-val="USMLE Step 1" onclick="selectOpt(this,'exam-style-grid')">USMLE Step 1</button>
+        <button class="option-btn" data-val="USMLE Step 2 CK" onclick="selectOpt(this,'exam-style-grid')">USMLE Step 2 CK</button>
+        <button class="option-btn" data-val="USMLE Step 3" onclick="selectOpt(this,'exam-style-grid')">USMLE Step 3</button>
+        <button class="option-btn" data-val="Residency In-Training" onclick="selectOpt(this,'exam-style-grid')">Residency In-Training</button>
+        <button class="option-btn" data-val="Board Certification" onclick="selectOpt(this,'exam-style-grid')">Board Certification</button>
+        <button class="option-btn" data-val="General Medical" onclick="selectOpt(this,'exam-style-grid')">General Medical</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Specialty</h3>
+      <div class="option-grid" id="specialty-grid">
+        <button class="option-btn selected" data-val="General Medicine" onclick="selectOpt(this,'specialty-grid')">General Medicine</button>
+        <button class="option-btn" data-val="Internal Medicine" onclick="selectOpt(this,'specialty-grid')">Internal Medicine</button>
+        <button class="option-btn" data-val="Hematology / Oncology" onclick="selectOpt(this,'specialty-grid')">Hematology / Oncology</button>
+        <button class="option-btn" data-val="Surgery" onclick="selectOpt(this,'specialty-grid')">Surgery</button>
+        <button class="option-btn" data-val="Pediatrics" onclick="selectOpt(this,'specialty-grid')">Pediatrics</button>
+        <button class="option-btn" data-val="Emergency Medicine" onclick="selectOpt(this,'specialty-grid')">Emergency Medicine</button>
+        <button class="option-btn" data-val="Cardiology" onclick="selectOpt(this,'specialty-grid')">Cardiology</button>
+        <button class="option-btn" data-val="Neurology" onclick="selectOpt(this,'specialty-grid')">Neurology</button>
+        <button class="option-btn" data-val="Psychiatry" onclick="selectOpt(this,'specialty-grid')">Psychiatry</button>
+        <button class="option-btn" data-val="Radiology" onclick="selectOpt(this,'specialty-grid')">Radiology</button>
+        <button class="option-btn" data-val="OBGYN" onclick="selectOpt(this,'specialty-grid')">OB/GYN</button>
+        <button class="option-btn" data-val="Other" onclick="selectOpt(this,'specialty-grid')">Other</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Mode</h3>
+      <div class="option-grid" style="grid-template-columns: 1fr 1fr;">
+        <button class="option-btn selected" id="mode-quiz" data-val="quiz" onclick="selectMode('quiz')" style="padding:1rem;">
+          <span class="ob-label">Quiz mode</span>Instant feedback + explanations after each question
+        </button>
+        <button class="option-btn" id="mode-mock" data-val="mock" onclick="selectMode('mock')" style="padding:1rem;">
+          <span class="ob-label">Mock exam</span>Performance report + reading notes at the end
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Settings</h3>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Timer</div>
+          <div class="toggle-desc">Set a countdown per question</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="timer-toggle" onchange="toggleTimer()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div id="timer-options" class="hidden" style="margin-top:0.5rem; padding-top:0.5rem;">
+        <div class="timer-input">
+          <input type="number" id="timer-seconds" value="90" min="10" max="600">
+          <span>seconds per question</span>
+        </div>
+      </div>
+      <div class="section-divider"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <div class="toggle-label">Number of questions</div>
+          <div class="toggle-desc">How many questions to generate</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <input type="number" class="q-count" id="q-count" value="10" min="3" max="40">
+          <span style="font-size:0.85rem; color:var(--muted);">questions</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="setup-error" class="error-box hidden"></div>
+
+    <button class="btn-primary" id="generate-btn" onclick="startGeneration()">
+      Generate Exam →
+    </button>
+  </div>
+
+  <!-- STEP 2: Generating -->
+  <div id="generating-panel" class="hidden">
+    <div class="generating">
+      <div class="pulse-ring"></div>
+      <h2>Generating your exam…</h2>
+      <p style="color:var(--muted); font-size:0.9rem;" id="gen-status">Reading your material and crafting questions</p>
+    </div>
+  </div>
+
+  <!-- STEP 3: Quiz / Mock -->
+  <div id="quiz-panel" class="hidden">
+    <div class="quiz-header">
+      <div class="q-counter" id="q-counter">1 / 10</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+      <div class="timer-display" id="timer-display"></div>
+    </div>
+
+    <div class="card">
+      <div class="vignette" id="vignette" style="display:none"></div>
+      <div class="question-text" id="question-text"></div>
+
+      <div class="answer-options" id="answer-options"></div>
+
+      <textarea class="kf-input hidden" id="kf-input" placeholder="Type your answer here…"></textarea>
+
+      <div class="explanation-box hidden" id="explanation-box">
+        <div class="expl-label" id="expl-label">Correct</div>
+        <p id="expl-text"></p>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <button class="submit-btn hidden" id="submit-kf-btn" onclick="submitKF()">Submit Answer</button>
+        <button class="btn-secondary" id="next-btn" onclick="nextQuestion()" style="display:none">
+          Next question →
+        </button>
+        <button class="btn-secondary hidden" id="finish-btn" onclick="showResults()">
+          Finish exam →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Results -->
+  <div id="results-panel" class="hidden">
+    <div class="results-header">
+      <div class="score-ring">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="48" fill="none" stroke="#e0d9cf" stroke-width="8"/>
+          <circle cx="55" cy="55" r="48" fill="none" stroke="#c0392b" stroke-width="8"
+            stroke-dasharray="301.6" id="score-arc" stroke-dashoffset="301.6" stroke-linecap="round"/>
+        </svg>
+        <div class="score-number">
+          <span class="score-pct" id="score-pct">0%</span>
+          <span class="score-label">score</span>
+        </div>
+      </div>
+      <h2 id="results-title">Exam complete</h2>
+      <p id="results-subtitle" style="color:var(--muted); font-size:0.9rem;"></p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val green" id="stat-correct">0</div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val red" id="stat-wrong">0</div>
+        <div class="stat-lbl">Wrong / Skipped</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-time">—</div>
+        <div class="stat-lbl">Time taken</div>
+      </div>
+    </div>
+
+    <div id="reading-notes-box" class="reading-notes hidden">
+      <h3 style="margin-bottom:0.6rem;">📖 Study notes & review points</h3>
+      <ul id="reading-notes-list"></ul>
+    </div>
+
+    <div class="section-divider"></div>
+    <h3 style="margin-bottom:0.75rem;">Question review</h3>
+    <div id="review-list"></div>
+
+    <button class="btn-primary" onclick="resetApp()" style="margin-top:1.5rem;">Start new exam</button>
+  </div>
+</div>
+
+<script>
+const FILES = [];
+let config = {};
+let questions = [];
+let current = 0;
+let answers = [];
+let timerInterval = null;
+let timerLeft = 0;
+let startTime = null;
+let totalElapsed = 0;
+
+const sel = id => document.getElementById(id);
+
+function selectOpt(btn, gridId) {
+  document.querySelectorAll('#' + gridId + ' .option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function selectMode(mode) {
+  ['mode-quiz','mode-mock'].forEach(id => sel(id).classList.remove('selected'));
+  sel('mode-' + mode).classList.add('selected');
+}
+function toggleTimer() {
+  sel('timer-options').classList.toggle('hidden', !sel('timer-toggle').checked);
+}
+
+const uploadZone = sel('upload-zone');
+const fileInput = sel('file-input');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+function handleFiles(fileList) {
+  for (let f of fileList) {
+    if (FILES.length >= 5) break;
+    if (!FILES.find(x => x.name === f.name)) FILES.push(f);
+  }
+  renderFileList();
+}
+function renderFileList() {
+  const fl = sel('file-list');
+  fl.innerHTML = FILES.map((f,i) =>
+    `<div class="file-badge">📄 ${f.name} <span onclick="removeFile(${i})" style="cursor:pointer;margin-left:4px;opacity:0.6;">✕</span></div>`
+  ).join('');
+}
+function removeFile(i) { FILES.splice(i,1); renderFileList(); }
+
+async function readFileAsBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+async function readFileAsText(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsText(file);
+  });
+}
+
+function getConfig() {
+  const qType = document.querySelector('#q-type-grid .option-btn.selected')?.dataset.val || 'MCQ';
+  const examStyle = document.querySelector('#exam-style-grid .option-btn.selected')?.dataset.val || 'USMLE Step 1';
+  const specialty = document.querySelector('#specialty-grid .option-btn.selected')?.dataset.val || 'General Medicine';
+  const mode = sel('mode-quiz').classList.contains('selected') ? 'quiz' : 'mock';
+  const timerOn = sel('timer-toggle').checked;
+  const timerSecs = parseInt(sel('timer-seconds').value) || 90;
+  const qCount = Math.min(40, Math.max(3, parseInt(sel('q-count').value) || 10));
+  return { qType, examStyle, specialty, mode, timerOn, timerSecs, qCount };
+}
+
+async function startGeneration() {
+  if (FILES.length === 0) {
+    const eb = sel('setup-error');
+    eb.classList.remove('hidden');
+    eb.textContent = 'Please upload at least one study file before generating.';
+    return;
+  }
+  sel('setup-error').classList.add('hidden');
+  config = getConfig();
+
+  sel('setup-panel').classList.add('hidden');
+  sel('generating-panel').classList.remove('hidden');
+
+  try {
+    const messages = [];
+    const contentParts = [];
+
+    for (let f of FILES) {
+      const isPDF = f.type === 'application/pdf';
+      const isImage = f.type.startsWith('image/');
+      if (isPDF || isImage) {
+        const b64 = await readFileAsBase64(f);
+        if (isPDF) {
+          contentParts.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b64 } });
+        } else {
+          contentParts.push({ type: 'image', source: { type: 'base64', media_type: f.type, data: b64 } });
+        }
+      } else {
+        const txt = await readFileAsText(f);
+        contentParts.push({ type: 'text', text: `[File: ${f.name}]\n${txt.slice(0, 20000)}` });
+      }
+    }
+
+    const systemPrompt = `You are an expert medical educator creating exam questions. Return ONLY valid JSON, no markdown fences, no preamble.
+
+Generate exactly ${config.qCount} questions based on the provided study material.
+Exam style: ${config.examStyle}
+Specialty: ${config.specialty}
+Question type: ${config.qType}
+Mode: ${config.mode}
+
+Rules:
+- For MCQ: 4-5 options (A-E), one correct answer. Use clinical vignettes for USMLE-style.
+- For KF (key feature): short-answer questions testing a single key decision point.
+- For TF: True/False with explanation.
+- For MIXED: mix all types.
+- Questions must be directly based on the provided material.
+- Difficulty should match ${config.examStyle} level.
+
+Return this exact JSON structure:
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "MCQ",
+      "vignette": "A 45-year-old male presents with...",
+      "question": "Which of the following is the most appropriate next step?",
+      "options": ["A. Option one", "B. Option two", "C. Option three", "D. Option four"],
+      "correct": "A",
+      "explanation": "Detailed explanation of why A is correct and why others are wrong.",
+      "topic": "Topic name for review notes"
+    }
+  ],
+  "readingNotes": ["Point 1 to review based on the material", "Point 2..."]
+}
+For KF questions, set options to [] and correct to the expected short answer.
+For TF, options should be ["A. True", "B. False"] and correct is "A" or "B".
+readingNotes should have 3-6 key points based on common errors/weak areas. Include only if mode is mock.`;
+
+    contentParts.push({ type: 'text', text: 'Generate the medical exam questions from the study material above.' });
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: contentParts }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const raw = data.content.map(c => c.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    questions = parsed.questions || [];
+    const notes = parsed.readingNotes || [];
+
+    if (questions.length === 0) throw new Error('No questions were generated. Please try a different file.');
+
+    sel('generating-panel').classList.add('hidden');
+    answers = new Array(questions.length).fill(null);
+    startTime = Date.now();
+    current = 0;
+
+    if (config.mode === 'mock' && notes.length > 0) {
+      const nl = sel('reading-notes-list');
+      nl.innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+    }
+
+    renderQuestion();
+    sel('quiz-panel').classList.remove('hidden');
+
+  } catch (err) {
+    sel('generating-panel').classList.add('hidden');
+    sel('setup-panel').classList.remove('hidden');
+    const eb = sel('setup-error');
+    eb.classList.remove('hidden');
+    eb.textContent = 'Error: ' + err.message;
+  }
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  if (!q) return;
+
+  sel('q-counter').textContent = `${current + 1} / ${questions.length}`;
+  sel('progress-fill').style.width = `${((current + 1) / questions.length) * 100}%`;
+
+  const vEl = sel('vignette');
+  if (q.vignette) { vEl.style.display = 'block'; vEl.textContent = q.vignette; }
+  else { vEl.style.display = 'none'; }
+
+  sel('question-text').textContent = q.question;
+  sel('explanation-box').classList.add('hidden');
+  sel('submit-kf-btn').classList.add('hidden');
+  sel('next-btn').style.display = 'none';
+  sel('finish-btn').classList.add('hidden');
+
+  const ao = sel('answer-options');
+  const kf = sel('kf-input');
+
+  if (q.type === 'KF') {
+    ao.innerHTML = '';
+    ao.style.display = 'none';
+    kf.classList.remove('hidden');
+    kf.value = '';
+    sel('submit-kf-btn').classList.remove('hidden');
+  } else {
+    ao.style.display = 'flex';
+    kf.classList.add('hidden');
+    const letters = ['A','B','C','D','E'];
+    ao.innerHTML = (q.options || []).map((opt, i) =>
+      `<button class="answer-option" onclick="selectAnswer('${letters[i]}')" data-letter="${letters[i]}">
+        <span class="opt-letter">${letters[i]}</span>
+        <span>${opt.replace(/^[A-E]\.\s*/,'')}</span>
+      </button>`
+    ).join('');
+  }
+
+  if (config.timerOn) {
+    startTimer(config.timerSecs);
+  } else {
+    sel('timer-display').textContent = '';
+  }
+}
+
+function selectAnswer(letter) {
+  if (document.querySelector('.answer-option.correct, .answer-option.wrong')) return;
+  document.querySelectorAll('.answer-option').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.answer-option').forEach(b => { if (b.dataset.letter === letter) b.classList.add('selected'); });
+
+  if (config.mode === 'quiz') {
+    revealAnswer(letter);
+  } else {
+    answers[current] = { given: letter, q: questions[current] };
+    showNavButtons();
+  }
+}
+
+function revealAnswer(given) {
+  const q = questions[current];
+  clearTimer();
+  answers[current] = { given, q };
+
+  document.querySelectorAll('.answer-option').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.letter === q.correct) b.classList.add('correct');
+    else if (b.dataset.letter === given && given !== q.correct) b.classList.add('wrong');
+  });
+
+  const isCorrect = given === q.correct;
+  const eb = sel('explanation-box');
+  const el = sel('expl-label');
+  eb.classList.remove('hidden');
+  el.textContent = isCorrect ? '✓ Correct' : '✗ Incorrect';
+  el.className = 'expl-label' + (isCorrect ? '' : ' wrong');
+  sel('expl-text').textContent = q.explanation || '';
+
+  showNavButtons();
+}
+
+function submitKF() {
+  const q = questions[current];
+  const given = sel('kf-input').value.trim();
+  if (!given) return;
+  clearTimer();
+  answers[current] = { given, q };
+
+  if (config.mode === 'quiz') {
+    sel('kf-input').disabled = true;
+    sel('submit-kf-btn').disabled = true;
+    const eb = sel('explanation-box');
+    sel('expl-label').textContent = 'Model answer';
+    sel('expl-label').className = 'expl-label';
+    sel('expl-text').textContent = (q.correct ? 'Expected: ' + q.correct + '. ' : '') + (q.explanation || '');
+    eb.classList.remove('hidden');
+  }
+  showNavButtons();
+}
+
+function showNavButtons() {
+  if (current < questions.length - 1) {
+    sel('next-btn').style.display = 'inline-flex';
+  } else {
+    sel('finish-btn').classList.remove('hidden');
+  }
+}
+
+function nextQuestion() {
+  if (config.mode === 'mock' && !answers[current] && questions[current].type !== 'KF') {
+    answers[current] = { given: null, q: questions[current] };
+  }
+  current++;
+  renderQuestion();
+}
+
+function startTimer(secs) {
+  clearTimer();
+  timerLeft = secs;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    updateTimerDisplay();
+    if (timerLeft <= 0) {
+      clearTimer();
+      const q = questions[current];
+      if (q.type === 'KF') {
+        answers[current] = { given: sel('kf-input').value || '(no answer)', q };
+        showNavButtons();
+      } else {
+        revealAnswer(null);
+      }
+    }
+  }, 1000);
+}
+function clearTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+function updateTimerDisplay() {
+  const td = sel('timer-display');
+  const m = Math.floor(timerLeft / 60);
+  const s = timerLeft % 60;
+  td.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  td.className = 'timer-display' + (timerLeft <= 15 ? ' warning' : '');
+}
+
+function showResults() {
+  clearTimer();
+  totalElapsed = Math.round((Date.now() - startTime) / 1000);
+  sel('quiz-panel').classList.add('hidden');
+
+  let correct = 0;
+  const reviewItems = [];
+
+  questions.forEach((q, i) => {
+    const ans = answers[i];
+    const given = ans ? ans.given : null;
+    const isKF = q.type === 'KF';
+    let isCorrect = false;
+    if (!isKF) isCorrect = given === q.correct;
+    if (isCorrect) correct++;
+
+    reviewItems.push({ q, given, isKF, isCorrect });
+  });
+
+  const pct = Math.round((correct / questions.length) * 100);
+  sel('score-pct').textContent = pct + '%';
+
+  const circumference = 2 * Math.PI * 48;
+  const arc = sel('score-arc');
+  arc.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+  arc.style.stroke = pct >= 70 ? '#1a7a4a' : pct >= 50 ? '#b8860b' : '#c0392b';
+
+  sel('results-title').textContent = pct >= 70 ? 'Well done!' : pct >= 50 ? 'Keep studying' : 'More review needed';
+  sel('results-subtitle').textContent = `${config.examStyle} · ${config.specialty} · ${config.mode === 'quiz' ? 'Quiz mode' : 'Mock exam'}`;
+
+  sel('stat-correct').textContent = correct;
+  sel('stat-wrong').textContent = questions.length - correct;
+  const mins = Math.floor(totalElapsed / 60);
+  const secs2 = totalElapsed % 60;
+  sel('stat-time').textContent = `${mins}m ${secs2}s`;
+
+  if (config.mode === 'mock') sel('reading-notes-box').classList.remove('hidden');
+
+  const rl = sel('review-list');
+  rl.innerHTML = reviewItems.map(({ q, given, isKF, isCorrect }) => `
+    <div class="review-item">
+      <div class="ri-q">${q.question}</div>
+      ${isKF
+        ? `<div class="ri-correct">Your answer: ${given || '(no answer)'}</div><div class="ri-correct">Expected: ${q.correct || ''}</div>`
+        : `<div class="${isCorrect ? 'ri-correct' : 'ri-wrong'}">Your answer: ${given || 'Not answered'} · Correct: ${q.correct}</div>`
+      }
+      <div class="ri-explanation">${q.explanation || ''}</div>
+    </div>
+  `).join('');
+
+  sel('results-panel').classList.remove('hidden');
+}
+
+function resetApp() {
+  FILES.length = 0;
+  questions = [];
+  answers = [];
+  current = 0;
+  config = {};
+  clearTimer();
+
+  sel('file-list').innerHTML = '';
+  sel('kf-input').value = '';
+  sel('kf-input').disabled = false;
+  sel('reading-notes-list').innerHTML = '';
+  sel('reading-notes-box').classList.add('hidden');
+
+  ['generating-panel','quiz-panel','results-panel'].forEach(id => sel(id).classList.add('hidden'));
+  sel('setup-panel').classList.remove('hidden');
+  sel('setup-error').classList.add('hidden');
+}
+</script>
+</body>
+</html>
